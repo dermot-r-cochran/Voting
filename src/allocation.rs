@@ -243,6 +243,14 @@ pub fn order_candidates_by_weight<'a>(
 /// See the module documentation for the two-phase algorithm. The result maps
 /// every candidate id to its slot count, summing to exactly `n_slots`.
 ///
+/// # Quota
+/// Phase 1 uses the quota `floor(voters / n_slots) + 1`, where `voters` is
+/// the number of voters. This is the engine's own formula, not the classical
+/// Droop quota, `floor(voters / (n_slots + 1)) + 1`: it is never smaller than
+/// Droop's, and is larger for some inputs. With 4 voters and 2 slots it is 3,
+/// where Droop's is 2. The formula was ruled deliberate by the author on
+/// 2026-08-24, and the golden suite pins the allocations it gives.
+///
 /// # Errors
 /// [`AllocationError::NonPositiveSlots`], [`AllocationError::EmptyVoters`],
 /// [`AllocationError::EmptyCandidates`], [`AllocationError::DuplicateCandidate`],
@@ -280,11 +288,11 @@ pub fn allocate_slots(
     // floor(votes / (seats + 1)) + 1) - ruled by the author on 2026-08-24:
     // the engine does not need to follow Droop exactly, and this divisor is
     // the intended behaviour, not an approximation of Droop. The practical
-    // difference: this quota is strictly larger, so phase 1 elects less
-    // eagerly and more slots fall through to the largest-remainder phase.
-    // The golden parity suite pins it; changing the divisor would alter
-    // allocations and requires regenerating tests/golden/expected.txt as a
-    // deliberate decision.
+    // difference: this quota is never smaller, and where it is larger, phase 1
+    // elects less eagerly and more slots can fall through to the
+    // largest-remainder phase. The golden parity suite pins it; changing the
+    // divisor would alter allocations and requires regenerating
+    // tests/golden/expected.txt as a deliberate decision.
     let quota = rational_from_usize(n_voters / n_slots_usize + 1);
 
     let mut allocated: BTreeMap<String, u64> =
