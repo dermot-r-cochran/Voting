@@ -233,43 +233,6 @@ fn expand_exponent(mantissa: &str, exponent: &str) -> String {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // The expansion branch in `format_shortest` is unreachable through the
-    // public API today (see the canary below), so it is exercised directly.
-    #[test]
-    fn expand_exponent_shifts_the_point_without_reexpanding() {
-        assert_eq!(expand_exponent("1", "300"), format!("1{}", "0".repeat(300)));
-        assert_eq!(
-            expand_exponent("1", "-30"),
-            format!("0.{}1", "0".repeat(29))
-        );
-        assert_eq!(expand_exponent("1.2345", "2"), "123.45");
-        assert_eq!(expand_exponent("1.2345", "-2"), "0.012345");
-        assert_eq!(expand_exponent("9.75", "5"), "975000");
-        assert_eq!(expand_exponent("-9.75", "5"), "-975000");
-        assert_eq!(
-            expand_exponent("5", "-324"),
-            format!("0.{}5", "0".repeat(323))
-        );
-    }
-
-    // Canary: `Display` for `f64` emits no exponent for any finite value. If
-    // a future std changes that, this fails loudly and the expansion branch
-    // above starts carrying real traffic.
-    #[test]
-    fn display_never_emits_an_exponent_for_finite_values() {
-        for value in [1e300, 1e-30, 5e-324, f64::MAX, f64::MIN_POSITIVE] {
-            assert!(
-                !format!("{value}").contains(['e', 'E']),
-                "Display now formats {value:?} with an exponent"
-            );
-        }
-    }
-}
-
 /// A voter with graded preferences over a set of candidates.
 ///
 /// A candidate absent from `scores` is treated as scored zero.
@@ -325,5 +288,42 @@ impl Voter {
             .get(candidate_id)
             .map(|s| s.as_rational().clone())
             .unwrap_or_else(BigRational::zero)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The expansion branch in `format_shortest` is unreachable through the
+    // public API today (see the canary below), so it is exercised directly.
+    #[test]
+    fn expand_exponent_shifts_the_point_without_reexpanding() {
+        assert_eq!(expand_exponent("1", "300"), format!("1{}", "0".repeat(300)));
+        assert_eq!(
+            expand_exponent("1", "-30"),
+            format!("0.{}1", "0".repeat(29))
+        );
+        assert_eq!(expand_exponent("1.2345", "2"), "123.45");
+        assert_eq!(expand_exponent("1.2345", "-2"), "0.012345");
+        assert_eq!(expand_exponent("9.75", "5"), "975000");
+        assert_eq!(expand_exponent("-9.75", "5"), "-975000");
+        assert_eq!(
+            expand_exponent("5", "-324"),
+            format!("0.{}5", "0".repeat(323))
+        );
+    }
+
+    // Canary: `Display` for `f64` emits no exponent for any finite value. If
+    // a future std changes that, this fails loudly and the expansion branch
+    // above starts carrying real traffic.
+    #[test]
+    fn display_never_emits_an_exponent_for_finite_values() {
+        for value in [1e300, 1e-30, 5e-324, f64::MAX, f64::MIN_POSITIVE] {
+            assert!(
+                !format!("{value}").contains(['e', 'E']),
+                "Display now formats {value:?} with an exponent"
+            );
+        }
     }
 }
