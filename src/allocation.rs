@@ -288,7 +288,7 @@ pub fn order_candidates_by_weight<'a>(
 /// are still left, those are shared among all the candidates by the
 /// largest-remainder method, so a winner can then take more.
 ///
-/// The author ruled on 2026-12-27 that this is documented and left as it is.
+/// On 2026-12-27 the author chose to document this for now rather than change it.
 ///
 /// # Errors
 /// [`AllocationError::NonPositiveSlots`], [`AllocationError::EmptyVoters`],

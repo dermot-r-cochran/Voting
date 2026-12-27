@@ -18,8 +18,10 @@ for each seat, the way a jury panel is. Service is voluntary with opt-outs,
 paid, and job-protected. Draws are vetted and redrawn until the quotas (age,
 sex, region, and whatever else the statute names) are met. These people, plus
 any eligible sitting member, are the only candidates. Voting then proceeds under
-the existing system, in Ireland PR-STV, which this crate's quota and surplus
-phases model. The design applies first to an advisory second chamber, or to a
+the existing system, in Ireland PR-STV. This crate's quota and surplus phases
+borrow from that system but do not reproduce it: under PR-STV a candidate can
+win only one seat, while this engine can give one candidate several (see *A
+quota winner takes one slot* in the README). The design applies first to an advisory second chamber, or to a
 reserved subset of seats in the lower chamber, not to the whole of it.
 
 ## Ancestry
