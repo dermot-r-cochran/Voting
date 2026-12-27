@@ -509,6 +509,62 @@ fn large_n_slots_with_two_candidates() {
 }
 
 // ---------------------------------------------------------------------------
+// Quota winners: one slot, then out of the count
+// ---------------------------------------------------------------------------
+
+/// Allocate `n_slots` among voters who each support a single candidate, given
+/// as `(candidate, number of voters)`.
+fn single_choice_allocation(blocs: &[(&str, usize)], n_slots: i64) -> Vec<(String, u64)> {
+    let voters: Vec<Voter> = blocs
+        .iter()
+        .flat_map(|(name, count)| {
+            (0..*count).map(move |i| voter(&format!("{name}{i}"), &[(*name, 1.0)]))
+        })
+        .collect();
+    let names: Vec<&str> = blocs.iter().map(|(name, _)| *name).collect();
+    allocate_slots(&voters, &candidates(&names), n_slots)
+        .unwrap()
+        .into_iter()
+        .collect()
+}
+
+fn slots(expected: &[(&str, u64)]) -> Vec<(String, u64)> {
+    expected.iter().map(|(c, n)| (c.to_string(), *n)).collect()
+}
+
+// The next three pin behaviour the author ruled on 2026-12-27 to be documented
+// and left as it is. The README and the docs of `allocate_slots` state it.
+
+#[test]
+fn quota_winner_takes_one_slot_and_sits_out_the_rest() {
+    // Quota = floor(100/10)+1 = 11. A wins one slot; B takes the other nine.
+    assert_eq!(
+        single_choice_allocation(&[("A", 99), ("B", 1)], 10),
+        slots(&[("A", 1), ("B", 9)])
+    );
+}
+
+#[test]
+fn quota_winner_sits_out_with_three_candidates() {
+    // Quota = floor(100/3)+1 = 34. A wins one slot; the other two are shared
+    // between B (3/2) and C (1/2), and B takes the tied last slot by id.
+    assert_eq!(
+        single_choice_allocation(&[("A", 60), ("B", 30), ("C", 10)], 3),
+        slots(&[("A", 1), ("B", 2), ("C", 0)])
+    );
+}
+
+#[test]
+fn when_every_candidate_wins_the_leftover_slots_are_shared_by_all() {
+    // Quota = floor(10/5)+1 = 3, so A and B both win a slot. Nobody is left
+    // for phase 2, and the other three slots go to A (9/5) and B (6/5).
+    assert_eq!(
+        single_choice_allocation(&[("A", 6), ("B", 4)], 5),
+        slots(&[("A", 3), ("B", 2)])
+    );
+}
+
+// ---------------------------------------------------------------------------
 // Ordering
 // ---------------------------------------------------------------------------
 
