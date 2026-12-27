@@ -55,8 +55,8 @@ still left, those are shared among all the candidates by the largest-remainder
 method, so a winner can then take more.
 (`tests/allocation.rs::when_every_candidate_wins_the_leftover_slots_are_shared_by_all`)
 
-This is the engine's intended behaviour, ruled by the author on 2026-12-27 to be
-documented and left as it is. If you need proportional shares, or at most one
+This is how the engine works today. On 2026-12-27 the author chose to document it
+for now rather than change it. If you need proportional shares, or at most one
 seat each, this engine does not promise either.
 
 Ties break lexicographically by candidate id at every stage, so the same input
