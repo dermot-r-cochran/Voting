@@ -13,6 +13,9 @@
 //! 4. **Largest-remainder allocation** (phase 2) – slots unfilled by phase 1
 //!    are distributed by the Hamilton method, with deterministic tie-breaking.
 //!
+//! A phase 1 winner takes one slot and then sits out phase 2, so the result is
+//! not always proportional: see "Quota winners" in [`allocate_slots`].
+//!
 //! Invariants
 //! ----------
 //! Asserted at phase boundaries:
@@ -250,6 +253,42 @@ pub fn order_candidates_by_weight<'a>(
 /// Droop's, and is larger for some inputs. With 4 voters and 2 slots it is 3,
 /// where Droop's is 2. The formula was ruled deliberate by the author on
 /// 2026-08-24, and the golden suite pins the allocations it gives.
+///
+/// # Quota winners
+/// A candidate that reaches the quota takes one slot and leaves the count. It
+/// wins no further slot in phase 1 and takes no part in phase 2, however much
+/// support it has. Phase 2 shares the remaining slots in proportion, but only
+/// among the candidates that have not won one. The result can be neither one
+/// seat each nor proportional shares.
+///
+/// With voters who each support a single candidate, 99 for A and 1 for B, and
+/// 10 slots, the quota is 11. A takes one slot and B takes the other nine:
+///
+/// ```
+/// use voting::{allocate_slots, Candidate, Score, Voter};
+///
+/// let voters: Vec<Voter> = (0..100)
+///     .map(|i| {
+///         let choice = if i < 99 { "A" } else { "B" };
+///         Voter::with_scores(format!("v{i}"), [(choice, Score::from_int(1))])
+///     })
+///     .collect();
+/// let candidates = vec![Candidate::new("A"), Candidate::new("B")];
+///
+/// let result = allocate_slots(&voters, &candidates, 10)?;
+/// assert_eq!(result["A"], 1);
+/// assert_eq!(result["B"], 9);
+/// # Ok::<(), voting::AllocationError>(())
+/// ```
+///
+/// In the same way, 60 voters for A, 30 for B and 10 for C, with 3 slots, give
+/// A 1, B 2 and C 0. B and C tie for the last slot, and B takes it by id.
+///
+/// There is one exception. If every candidate wins a slot in phase 1 and slots
+/// are still left, those are shared among all the candidates by the
+/// largest-remainder method, so a winner can then take more.
+///
+/// The author ruled on 2026-12-27 that this is documented and left as it is.
 ///
 /// # Errors
 /// [`AllocationError::NonPositiveSlots`], [`AllocationError::EmptyVoters`],

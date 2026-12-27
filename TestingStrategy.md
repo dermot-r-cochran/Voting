@@ -142,8 +142,10 @@ written it used `?` outside a function and did not compile when pasted.
 ## CI (`.github/workflows/ci.yml`)
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
-(unit + doc + parity + properties + the doc check) on every PR and push to
-`main`. There is no lockfile by design; the floor-pinned dependencies resolve
+(unit + doc + parity + properties + the doc check) and
+`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` on every PR and push to
+`main`. The last was added 2026-12-27: a broken link in the rendered docs was
+only a warning, and nothing in CI built them. There is no lockfile by design; the floor-pinned dependencies resolve
 fresh.
 
 ## Extending

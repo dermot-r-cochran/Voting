@@ -55,3 +55,10 @@ jobs:
         # The README's Rust example runs here too, as a doc test: src/lib.rs
         # includes README.md under cfg(doctest).
         run: cargo test
+
+      - name: Docs
+        # The rendered documentation, with every rustdoc warning an error: a
+        # broken link between items is only a warning by default.
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps

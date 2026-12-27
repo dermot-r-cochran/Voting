@@ -9,6 +9,11 @@
 //! quota is this engine's own formula, not the classical Droop quota — see
 //! [`allocation::allocate_slots`] for its exact form.
 //!
+//! The result is not always proportional. A candidate that reaches the quota
+//! takes one slot and then sits out the rest of the count, so 99 voters for A
+//! and 1 for B, with 10 slots, give A 1 and B 9. The rule, and its one
+//! exception, are under "Quota winners" in [`allocation::allocate_slots`].
+//!
 //! What the port changes is where the guarantees live. In Python, "scores are
 //! non-negative" was a check run after construction, and exactness depended on
 //! remembering to write `Fraction(str(score))`. Here a [`models::Score`]

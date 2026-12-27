@@ -6,6 +6,11 @@ Given voters with graded preferences over a set of candidates, it distributes a
 fixed number of discrete slots between them — proportionally, reproducibly, and
 without ever creating or destroying a slot along the way.
 
+"Proportionally" has a limit worth knowing before you use it: a candidate that
+wins a slot on the quota takes that one slot and then sits out the rest of the
+count. [A quota winner takes one slot](#a-quota-winner-takes-one-slot) gives
+the rule and two worked examples.
+
 ## The algorithm
 
 1. **Normalisation** — each voter's raw scores become fractional weights that
@@ -24,6 +29,35 @@ without ever creating or destroying a slot along the way.
 4. **Largest remainder** — slots that quota allocation could not fill are
    distributed by the Hamilton method.
    (`tests/allocation.rs::no_slots_created_or_destroyed_by_rounding`)
+
+### A quota winner takes one slot
+
+A candidate that reaches the quota in step 3 takes one slot and leaves the
+count. It wins no further slot in step 3 and takes no part in step 4, however
+much support it has. Step 4 then shares the remaining slots in proportion, but
+only among the candidates that have not won one.
+
+With voters who each support a single candidate:
+
+| Voters for each candidate | Slots | Quota | Result | Proportional shares (largest remainder) |
+|---|---|---|---|---|
+| A 99, B 1 | 10 | 11 | A 1, B 9 | A 10, B 0 |
+| A 60, B 30, C 10 | 3 | 34 | A 1, B 2, C 0 | A 2, B 1, C 0 |
+
+The result is neither one seat each nor proportional shares. In the first
+example, one voter in a hundred decides nine slots of ten. In the second, B and
+C tie for the last slot, and it goes to B by candidate id.
+(`tests/allocation.rs::quota_winner_takes_one_slot_and_sits_out_the_rest`,
+`tests/allocation.rs::quota_winner_sits_out_with_three_candidates`)
+
+There is one exception. If every candidate wins a slot in step 3 and slots are
+still left, those are shared among all the candidates by the largest-remainder
+method, so a winner can then take more.
+(`tests/allocation.rs::when_every_candidate_wins_the_leftover_slots_are_shared_by_all`)
+
+This is the engine's intended behaviour, ruled by the author on 2026-12-27 to be
+documented and left as it is. If you need proportional shares, or at most one
+seat each, this engine does not promise either.
 
 Ties break lexicographically by candidate id at every stage, so the same input
 always produces the same output (`tests/allocation.rs::tie_broken_by_id`).
@@ -102,9 +136,11 @@ The negative-value rejection is
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 ```
 
-CI runs all three on every pull request. `cargo test` also runs
+CI runs all four on every pull request; the last fails on any rustdoc warning,
+a broken link between items included. `cargo test` also runs
 `tests/docs.rs`, a standard-library doc check that fails if a relative link in
 this README or `docs/` does not resolve, a Markdown file carries two
 front-matter blocks, a count stated here (the 300 scenarios, the seven

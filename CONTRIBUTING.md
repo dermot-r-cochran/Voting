@@ -7,6 +7,7 @@ Contributions are welcome: bug reports, fixes, tests, documentation and focused 
 - For anything beyond a small fix, you may find it useful to open an issue first describing the problem and the change you have in mind, before you spend time on it.
 - `tests/golden/` is behaviour as specification: it holds the outputs of the engine this crate was ported from. A change that alters an allocation fails there. An intentional behaviour change regenerates `expected.txt` as a reviewed decision in the same pull request; individual expected lines are never patched.
 - The quota, `floor(n_voters / n_slots) + 1`, is deliberate and settled, not a mistaken Droop quota.
+- A candidate that wins on the quota takes one slot and sits out the rest of the count. That is settled too, and the README gives worked examples.
 - The conservation checks are `assert!`, kept on in release builds. A change that weakens them will not be accepted.
 
 ## Making a change
@@ -18,6 +19,7 @@ Contributions are welcome: bug reports, fixes, tests, documentation and focused 
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
 ```
 
 - A proptest counterexample is added to `tests/allocation.rs` as a named regression case before the fix.
