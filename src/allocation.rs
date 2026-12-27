@@ -258,8 +258,8 @@ pub fn order_candidates_by_weight<'a>(
 /// A candidate that reaches the quota takes one slot and leaves the count. It
 /// wins no further slot in phase 1 and takes no part in phase 2, however much
 /// support it has. Phase 2 shares the remaining slots in proportion, but only
-/// among the candidates that have not won one. The result is neither one seat
-/// each nor proportional shares.
+/// among the candidates that have not won one. The result can be neither one
+/// seat each nor proportional shares.
 ///
 /// With voters who each support a single candidate, 99 for A and 1 for B, and
 /// 10 slots, the quota is 11. A takes one slot and B takes the other nine:
